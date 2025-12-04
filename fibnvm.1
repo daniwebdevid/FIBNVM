@@ -1,0 +1,68 @@
+.TH FIBNVM 1 "DECEMBER 4, 2025" "FIBNVM 1.0" "User Commands"
+.SH NAME
+fibnvm \- Fast and Intelligent Build Node Version Manager
+.SH SYNOPSIS
+.B fibnvm
+[\fIoption\fR] \fIcommand\fR [\fIarguments\fR]
+.PP
+.B fibnvm
+\fIcommand\fR \fIruntimespec\fR
+.PP
+(\fIruntimespec\fR is typically \fIruntime\fR@\fIversion\fR, e.g., \fBnode@21.0.0\fR)
+.SH DESCRIPTION
+.B FIBNVM
+(Fast and Intelligent Build Node Version Manager) is a tool for managing Node.js and other JavaScript runtimes. Its primary function is to **compile runtimes directly from source code** using sophisticated compiler optimization flags, aiming to produce highly performant binaries tailored specifically for the user's machine architecture.
+.PP
+FIBNVM automates the entire process: cloning the source, configuring the build with requested optimizations, compiling, and managing active versions via symlinks. It features a **self-healing fallback**, where failed high-optimization builds automatically restart with a standard "O0" configuration.
+.SH COMMANDS
+.TP
+.B install \fIruntimespec\fR
+Installs a specified runtime version by compiling it from source. The version must be a valid Git tag (e.g., \(lqnode@21.0.0\(rq). Requires appropriate permissions (sudo) for system installation paths. By default, it uses the **HPO** optimization level.
+.TP
+.B use \fIruntimespec\fR
+Sets the active runtime version for the current user. If multiple instances of the specified version are installed (e.g., O0 and EPO), FIBNVM automatically selects and activates the instance compiled with the **highest available optimization level** (Advanced Use Logic).
+.TP
+.B list
+Displays all installed runtimes, their versions, their applied optimization levels, and indicates which version is currently active (Advanced LS Logic).
+.TP
+.B uninstall \fIruntimespec\fR
+Removes all installed instances (e.g., O0, HPO) of the specified runtime version. If the version being uninstalled is currently active, FIBNVM will automatically remove the active symlink. Requires appropriate permissions.
+.TP
+.B help
+Prints the usage information.
+.SH OPTIONS
+The following options are only applicable to the \fBinstall\fR command, allowing users to select the desired optimization level. Only one optimization flag can be provided.
+.TP
+.B \-\-o0
+**No Optimization** (\-O0). Fastest compilation time, basic performance. Includes a self-healing fallback in case other builds fail.
+.TP
+.B \-\-lpo
+**Low Performance Output** (\-O2 \-pipe). Standard balanced optimization.
+.TP
+.B \-\-midpo
+**Medium Performance Output** (\-O3 \-pipe \-fomit\-frame\-pointer). Aggressive general optimization.
+.TP
+.B \-\-hpo
+**High Performance Output** (\-O3 \-march=native). **Default**. Uses architecture\-specific instructions for best performance on the host machine.
+.TP
+.B \-\-epo
+**Extreme Performance Output** (\-O3 \-march=native \-flto). **Link Time Optimization (LTO)**. Highest potential performance, but significantly longer build time and highest disk space requirement.
+.SH FILES
+.TP
+.B /usr/local/bin/\fIruntime\fR
+Active symbolic link to the currently used runtime executable.
+.TP
+.B /usr/local/fibnvm/\fIruntime\fR/\fIversion\fR\-\fIoptlevel\fR
+Installation directory for a specific compiled runtime instance.
+.TP
+.B /usr/local/fibnvm/\fIruntime\fR/\fIversion\fR\-\fIoptlevel\fR/metadata.bin
+Binary file containing installation metadata (optimization level, timestamp, etc.).
+.TP
+.B /etc/fibnvm/config
+Global configuration file, storing active versions and system information.
+.SH AUTHORS
+FIBNVM was developed by the community.
+.SH SEE ALSO
+.BR gcc (1),
+.BR ld (1),
+.BR git (1)
