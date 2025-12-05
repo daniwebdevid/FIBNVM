@@ -101,7 +101,7 @@ int remove_active_symlink(const char *runtime_name);
 /**
  * @brief Prints an error message and terminates the program immediately.
  */
-void print_error_and_exit(const char *format, ...) __attribute__((noreturn)); // <-- WAJIB DITAMBAHKAN
+void print_error_and_exit(const char *format, ...) __attribute__((noreturn));
 
 int execute_external_command(const char *path, char *const argv[]);
 

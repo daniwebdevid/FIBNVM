@@ -58,11 +58,12 @@ int parse_and_dispatch_command(int argc, char *argv[], GlobalConfig *config) {
     optind = 1; // Reset getopt's index to 1 to include the command for flag searching
     
     OptimizationLevel opt_level = OPT_LEVEL_O0; 
-
+    
     // 1. First Pass: Parse all flags to find the optimization level and global flags
     int opt;
     int long_index = 0;
     
+    printf("Optimization Level: %d\n", opt_level);
     while ((opt = getopt_long(argc, argv, "hv", long_options, &long_index)) != -1) {
         if (opt == 0) {
             opt_level = get_opt_level_from_index(long_index);
@@ -171,7 +172,8 @@ int handle_install(int argc, char *argv[], GlobalConfig *config, OptimizationLev
         print_error_and_exit("The 'install' command requires a runtime and version (e.g., node@21.0.0).");
     }
 
-    const char *runtime_version_spec = argv[0];
+    const char *runtime_version_spec = argv[1];
+    printf("runtime version spec: %s\n", runtime_version_spec);
     
     char runtime_name[10];
     char version[20];
@@ -342,12 +344,12 @@ int handle_uninstall(int argc, char *argv[], GlobalConfig *config) {
             printf("  -> Uninstalling instance: %s\n", install_path);
 
             // Perlu fungsi recursive_delete dari system_utils
-            // if (recursive_delete(install_path) == SUCCESS) { 
-            printf("  ✅ Successfully removed: %s\n", version_entry->d_name);
-            match_count++;
-            // } else {
-            //     fprintf(stderr, "  ❌ Warning: Failed to fully remove %s. Check permissions.\n", install_path);
-            // }
+            if (recursive_delete(install_path) == SUCCESS) {
+                printf("  ✅ Successfully removed: %s\n", version_entry->d_name);
+                match_count++;
+            } else {
+                fprintf(stderr, "  ❌ Warning: Failed to fully remove %s. Check permissions.\n", install_path);
+            }
         }
     }
     closedir(runtime_dir);
@@ -360,16 +362,16 @@ int handle_uninstall(int argc, char *argv[], GlobalConfig *config) {
     // 4. Cleanup Active Status if necessary
     if (is_active) {
         printf("\n[CLEANUP] Uninstalled version was active. Removing active symlinks...\n");
-        
-        // if (remove_active_symlink(runtime_name) == SUCCESS) { // Memanggil fungsi dari process.h
+
+        if (remove_active_symlink(runtime_name) == SUCCESS) { // Memanggil fungsi dari process.h
             if (strcmp(runtime_name, "node") == 0) {
                 strcpy(config->active_node_version, "none");
             } else if (strcmp(runtime_name, "bun") == 0) {
                 strcpy(config->active_bun_version, "none");
             }
-        // } else {
-        //      fprintf(stderr, "  ❌ Warning: Failed to remove active symlink for %s.\n", runtime_name);
-        // }
+        } else {
+             fprintf(stderr, "  ❌ Warning: Failed to remove active symlink for %s.\n", runtime_name);
+        }
     }
     
     printf("\n✅ Uninstallation of %s %s complete. Total instances removed: %d.\n", runtime_name, version, match_count);

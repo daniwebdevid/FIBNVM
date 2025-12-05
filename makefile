@@ -10,12 +10,15 @@ LIBS =
 SRC_DIR = src
 CORE_DIR = $(SRC_DIR)/core
 IMPL_DIR = $(SRC_DIR)/impl
+RUNTIME_DIR = $(SRC_DIR)/runtime
 BIN_DIR = /usr/local/bin
 MAN_DIR = /usr/local/share/man/man1
 
 # Source Files
 CORE_SRCS = $(CORE_DIR)/main.c $(CORE_DIR)/cli.c
 IMPL_SRCS = $(IMPL_DIR)/system_utils.c $(IMPL_DIR)/process.c
+RUNTIME_SRCS = $(RUNTIME_DIR)/node_build.c $(RUNTIME_DIR)/bun_build.c
+
 
 # Combine all source files
 SRCS = $(CORE_SRCS) $(IMPL_SRCS)

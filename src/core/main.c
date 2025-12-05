@@ -17,6 +17,7 @@
 int main(int argc, char *argv[]) {
     
     int cores = get_cpu_cores();
+    printf(argv[3]);
     GlobalConfig config = {
         .active_node_version = "none",
         .active_bun_version = "none",
@@ -28,6 +29,5 @@ int main(int argc, char *argv[]) {
            config.cpu_cores, config.cpu_cores + 1);
     // Call the CLI parser and dispatch the command
     int result = parse_and_dispatch_command(argc, argv, &config);
-    
     return result;
 }
